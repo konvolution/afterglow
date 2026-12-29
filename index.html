@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Afterglow air hockey</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A 55-second look at Afterglow, neon air hockey for two players on one touch screen.">
+<meta property="og:title" content="Afterglow air hockey">
+<meta property="og:description" content="Neon air hockey for two players on one touch screen.">
+<meta property="og:image" content="https://konvolution.github.io/afterglow/poster.jpg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color-scheme:dark;background:#07080d;color:#eef3ff;font:17px/1.5 Barlow,system-ui,sans-serif;display:grid;align-content:center;justify-items:center;padding:16px;gap:18px}
+video{display:block;width:min(100%,1500px,calc((100vh - 150px)*16/9));min-width:min(100%,320px);aspect-ratio:16/9;background:#000;border-radius:6px}
+video:focus-visible{outline:3px solid #35c4ff;outline-offset:3px}
+div{text-align:center}
+h1{margin:0;font-size:32px;font-weight:600;line-height:1.1}
+p{margin:6px 0 0;color:#b9c3d8}
+button{font:600 17px Barlow,system-ui,sans-serif;min-height:48px;padding:10px 24px;border:0;border-radius:6px;background:#35c4ff;color:#04121c;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#close{display:none}
+/* used when the browser or app refuses true full screen: the video fills the page, turned sideways on an upright phone */
+.fill{overflow:hidden}
+.fill video{position:fixed;z-index:1;top:50%;left:50%;width:100vw;height:100vh;height:100dvh;min-width:0;aspect-ratio:auto;object-fit:contain;border-radius:0;transform:translate(-50%,-50%)}
+.fill #close{display:block;position:fixed;z-index:2;top:10px;right:10px;background:#000a;color:#fff}
+.fill #full,.fill div{visibility:hidden}
+@media(orientation:portrait){.fill video{width:100vh;width:100dvh;height:100vw;max-width:none;transform:translate(-50%,-50%) rotate(90deg)}}
+</style>
+</head>
+<body>
+<video id="film" controls playsinline preload="metadata" poster="poster.jpg" src="afterglow.mp4" aria-label="Afterglow showcase video, 55 seconds">Your browser can't play this video.</video>
+<button id="full">Play full screen</button>
+<button id="close">Close</button>
+<div><h1>Afterglow</h1><p>Neon air hockey for two players on one touch screen. Turn the sound on.</p></div>
+<script>
+{
+  const film = document.getElementById('film'), page = document.body;
+  const isFull = () => document.fullscreenElement || document.webkitFullscreenElement || film.webkitDisplayingFullscreen;
+  const fill = on => { page.classList.toggle('fill', on); film.controls = !on; };
+  document.getElementById('full').addEventListener('click', () => {
+    film.play().catch(() => {});
+    try {
+      const go = film.requestFullscreen || film.webkitRequestFullscreen || film.webkitEnterFullscreen;
+      const asked = go && go.call(film);
+      if (asked && asked.catch) asked.catch(() => {});
+    } catch (e) { /* refused: the check below fills the page instead */ }
+    setTimeout(() => { if (!isFull()) fill(true); }, 700);
+  });
+  document.getElementById('close').addEventListener('click', () => fill(false));
+  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(e, () => { if (isFull()) fill(false); });
+  film.addEventListener('webkitbeginfullscreen', () => fill(false));
+  film.addEventListener('click', () => { if (page.classList.contains('fill')) film.paused ? film.play() : film.pause(); });
+  film.addEventListener('ended', () => fill(false));
+  addEventListener('keydown', e => { if (e.key === 'Escape') fill(false); });
+}
+</script>
+</body>
+</html>
